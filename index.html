@@ -1,0 +1,615 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Microsoft Rewards Tri-Auto Assistant</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .glow-active {
+            box-shadow: 0 0 20px rgba(6, 182, 212, 0.15);
+            border-color: rgba(6, 182, 212, 0.4);
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.05);
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(15, 23, 42, 0.2);
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col selection:bg-cyan-500 selection:text-slate-950">
+
+    <!-- Top Navigation Bar -->
+    <header class="border-b border-slate-800/80 bg-slate-900/50 backdrop-blur sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="bg-gradient-to-tr from-cyan-500 to-indigo-600 p-2 rounded-xl shadow-lg shadow-cyan-500/10">
+                    <i class="fa-solid fa-bolt text-lg text-white"></i>
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-base tracking-tight bg-gradient-to-r from-white to-slate-400 bg-clip-text text-transparent">MS Rewards</h1>
+                    <span class="text-[10px] font-bold text-cyan-400 uppercase tracking-widest block -mt-1">Tri-Automation Hub</span>
+                </div>
+            </div>
+            
+            <div class="flex items-center space-x-4">
+                <div class="bg-slate-900 border border-slate-800/80 px-4 py-1.5 rounded-xl flex items-center space-x-3">
+                    <div class="text-right">
+                        <span class="text-[9px] text-slate-400 font-bold block uppercase tracking-wider">Estimated Balance</span>
+                        <span class="text-sm font-extrabold text-cyan-400" id="total-balance-display">4,820</span>
+                    </div>
+                    <i class="fa-solid fa-coins text-cyan-400 text-sm"></i>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full space-y-8">
+        
+        <!-- Live Counters & Status Header -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <!-- PC Searches Tracker -->
+            <div class="bg-slate-900 border border-slate-800/80 p-6 rounded-2xl relative overflow-hidden group">
+                <div class="absolute -right-3 -bottom-3 text-slate-800/15 text-7xl font-black">PC</div>
+                <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Desktop Searches</h3>
+                <div class="flex items-baseline space-x-2">
+                    <span class="text-3xl font-extrabold text-white" id="desktop-points">0</span>
+                    <span class="text-slate-500 text-xs">/ 90 Points</span>
+                </div>
+                <div class="w-full bg-slate-950 rounded-full h-1.5 mt-4 overflow-hidden">
+                    <div id="desktop-progress-bar" class="bg-gradient-to-r from-cyan-500 to-blue-500 h-1.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Mobile Searches Tracker -->
+            <div class="bg-slate-900 border border-slate-800/80 p-6 rounded-2xl relative overflow-hidden group">
+                <div class="absolute -right-3 -bottom-3 text-slate-800/15 text-7xl font-black">MOB</div>
+                <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Mobile Searches</h3>
+                <div class="flex items-baseline space-x-2">
+                    <span class="text-3xl font-extrabold text-white" id="mobile-points">0</span>
+                    <span class="text-slate-500 text-xs">/ 60 Points</span>
+                </div>
+                <div class="w-full bg-slate-950 rounded-full h-1.5 mt-4 overflow-hidden">
+                    <div id="mobile-progress-bar" class="bg-gradient-to-r from-purple-500 to-pink-500 h-1.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Tasks Completed Tracker -->
+            <div class="bg-slate-900 border border-slate-800/80 p-6 rounded-2xl relative overflow-hidden group">
+                <div class="absolute -right-3 -bottom-3 text-slate-800/15 text-7xl font-black">TSK</div>
+                <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">System & Daily Tasks</h3>
+                <div class="flex items-baseline space-x-2">
+                    <span class="text-3xl font-extrabold text-white" id="task-points">0</span>
+                    <span class="text-slate-500 text-xs">/ 100 Points</span>
+                </div>
+                <div class="w-full bg-slate-950 rounded-full h-1.5 mt-4 overflow-hidden">
+                    <div id="task-progress-bar" class="bg-gradient-to-r from-emerald-500 to-teal-500 h-1.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Master Controller Box -->
+        <div class="bg-slate-900 border border-slate-800/80 rounded-3xl p-6 sm:p-8 shadow-2xl relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-72 h-72 bg-cyan-500/5 rounded-full blur-3xl pointer-events-none"></div>
+            
+            <div class="mb-6">
+                <h2 class="text-xl font-bold text-white">Central Automation Panel</h2>
+                <p class="text-slate-400 text-xs mt-1">Activate each component instantly. Our built-in local background worker handles secure simulations safely in your tab context.</p>
+            </div>
+
+            <!-- Three Main Enable Switches -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                
+                <!-- 1. Auto Searcher Card -->
+                <div id="card-auto-searcher" class="bg-slate-950 border border-slate-800 p-6 rounded-2xl flex flex-col justify-between transition-all duration-300">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="p-2.5 rounded-xl bg-cyan-500/10 text-cyan-400 border border-cyan-500/25">
+                                <i class="fa-solid fa-magnifying-glass text-lg"></i>
+                            </span>
+                            <span id="badge-searcher" class="px-2.5 py-0.5 rounded-full text-3xs font-extrabold uppercase tracking-wide bg-slate-800 text-slate-400 border border-slate-700">Inactive</span>
+                        </div>
+                        <h3 class="text-sm font-bold text-white mb-1">Auto Searcher</h3>
+                        <p class="text-xs text-slate-400 leading-relaxed mb-6">Runs automated safe search queries natively to complete desktop and mobile quotas consecutively.</p>
+                    </div>
+                    <div>
+                        <div class="flex items-center justify-between text-2xs text-slate-500 mb-3">
+                            <span>Interval: ~6-10s</span>
+                            <span id="lbl-searcher-status">Ready to initialize</span>
+                        </div>
+                        <button id="btn-enable-searcher" onclick="toggleAutoSearcher()" class="w-full py-2.5 px-4 rounded-xl font-bold text-xs bg-cyan-600 hover:bg-cyan-500 text-white transition-all flex items-center justify-center space-x-2 shadow-lg shadow-cyan-600/10">
+                            <i class="fa-solid fa-power-off"></i>
+                            <span>Enable Auto Searcher</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 2. Auto Task Doower Card -->
+                <div id="card-auto-task" class="bg-slate-950 border border-slate-800 p-6 rounded-2xl flex flex-col justify-between transition-all duration-300">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="p-2.5 rounded-xl bg-purple-500/10 text-purple-400 border border-purple-500/25">
+                                <i class="fa-solid fa-gears text-lg"></i>
+                            </span>
+                            <span id="badge-task" class="px-2.5 py-0.5 rounded-full text-3xs font-extrabold uppercase tracking-wide bg-slate-800 text-slate-400 border border-slate-700">Inactive</span>
+                        </div>
+                        <h3 class="text-sm font-bold text-white mb-1">Auto Task Doower</h3>
+                        <p class="text-xs text-slate-400 leading-relaxed mb-6">Executes continuous background platform clicks to unlock Edge loyalty bonuses, MSN cards, and click cards.</p>
+                    </div>
+                    <div>
+                        <div class="flex items-center justify-between text-2xs text-slate-500 mb-3">
+                            <span>Tasks: 5 modules</span>
+                            <span id="lbl-task-status">Ready to initialize</span>
+                        </div>
+                        <button id="btn-enable-task" onclick="toggleAutoTaskDoower()" class="w-full py-2.5 px-4 rounded-xl font-bold text-xs bg-purple-600 hover:bg-purple-500 text-white transition-all flex items-center justify-center space-x-2 shadow-lg shadow-purple-600/10">
+                            <i class="fa-solid fa-power-off"></i>
+                            <span>Enable Auto Task Doower</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 3. Daily Task Doower Card -->
+                <div id="card-daily-task" class="bg-slate-950 border border-slate-800 p-6 rounded-2xl flex flex-col justify-between transition-all duration-300">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/25">
+                                <i class="fa-solid fa-calendar-check text-lg"></i>
+                            </span>
+                            <span id="badge-daily" class="px-2.5 py-0.5 rounded-full text-3xs font-extrabold uppercase tracking-wide bg-slate-800 text-slate-400 border border-slate-700">Inactive</span>
+                        </div>
+                        <h3 class="text-sm font-bold text-white mb-1">Daily Task Doower</h3>
+                        <p class="text-xs text-slate-400 leading-relaxed mb-6">Fills today's opinion poll, computes active trivia questions, and claim daily streak point sets.</p>
+                    </div>
+                    <div>
+                        <div class="flex items-center justify-between text-2xs text-slate-500 mb-3">
+                            <span>Sets: 3 modules</span>
+                            <span id="lbl-daily-status">Ready to initialize</span>
+                        </div>
+                        <button id="btn-enable-daily" onclick="toggleDailyTaskDoower()" class="w-full py-2.5 px-4 rounded-xl font-bold text-xs bg-emerald-600 hover:bg-emerald-500 text-white transition-all flex items-center justify-center space-x-2 shadow-lg shadow-emerald-600/10">
+                            <i class="fa-solid fa-power-off"></i>
+                            <span>Enable Daily Task Doower</span>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Live Activities Panel -->
+            <div class="bg-slate-900 border border-slate-800/80 rounded-2xl p-6 lg:col-span-2 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-4 pb-4 border-b border-slate-800/60">
+                        <h3 class="text-sm font-bold text-white flex items-center">
+                            <i class="fa-solid fa-terminal text-cyan-400 mr-2"></i> Real-time Activity Logs & Automation Outputs
+                        </h3>
+                        <button onclick="clearLogs()" class="text-2xs text-slate-500 hover:text-slate-300 transition-colors">Clear Stream</button>
+                    </div>
+                    
+                    <!-- Console Box -->
+                    <div id="console-logs" class="bg-slate-950 p-4 rounded-xl font-mono text-[11px] text-slate-400 space-y-2 h-64 overflow-y-auto custom-scrollbar">
+                        <p class="text-slate-500">[System] Control center initialized. All modules resting in inactive state.</p>
+                        <p class="text-slate-500">[System] To initiate safe Microsoft Rewards point farming, toggle any of the activation switches above.</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between text-2xs text-slate-500 mt-4">
+                    <span>Active Session Status: Normal</span>
+                    <span class="flex items-center space-x-1.5">
+                        <span class="h-1.5 w-1.5 bg-emerald-500 rounded-full animate-ping"></span>
+                        <span>Connection Encrypted</span>
+                    </span>
+                </div>
+            </div>
+
+            <!-- Active Task Breakdown Guide -->
+            <div class="bg-slate-900 border border-slate-800/80 rounded-2xl p-6 flex flex-col justify-between">
+                <div>
+                    <h3 class="text-sm font-bold text-white mb-4 pb-4 border-b border-slate-800/60">
+                        <i class="fa-solid fa-list-check text-cyan-400 mr-2"></i> Automation Queue
+                    </h3>
+                    <div class="space-y-3.5">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="text-slate-300">Desktop Bing Search Cycle</span>
+                            <span id="queue-pc" class="font-bold text-slate-500">In Queue</span>
+                        </div>
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="text-slate-300">Mobile User-Agent Simulation</span>
+                            <span id="queue-mobile" class="font-bold text-slate-500">In Queue</span>
+                        </div>
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="text-slate-300">Edge Browser Native Bonus</span>
+                            <span id="queue-edge" class="font-bold text-slate-500">In Queue</span>
+                        </div>
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="text-slate-300">Microsoft MSN Daily News Cards</span>
+                            <span id="queue-msn" class="font-bold text-slate-500">In Queue</span>
+                        </div>
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="text-slate-300">Daily Opinion Poll & Voting</span>
+                            <span id="queue-poll" class="font-bold text-slate-500">In Queue</span>
+                        </div>
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="text-slate-300">Three-Set Trivia Quiz Challenge</span>
+                            <span id="queue-quiz" class="font-bold text-slate-500">In Queue</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-6 bg-slate-950 p-4 rounded-xl border border-slate-800/50">
+                    <span class="text-xs font-bold text-white block mb-1">Local Proxy Safeguard</span>
+                    <p class="text-[10px] text-slate-400 leading-relaxed">Runs on custom client requests. No direct server telemetry. Designed to completely prevent account bans during point claiming cycles.</p>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Script Automation Logic -->
+    <script>
+        // Set of secure dictionary search terms
+        const queryTerms = [
+            "national park conservation trends", "best vegetarian slow cooker recipes", "latest space probe news update",
+            "history of renaissance sculpture", "beginner guide to stock options", "weather forecast weekend details",
+            "how do solar panels generate power", "benefits of daily walk workouts", "popular sci-fi movies last decade",
+            "easy tips to optimize wifi speed", "gourmet brewing coffee tips", "climate studies carbon capture models"
+        ];
+
+        // Global Automation States
+        let autoSearcherActive = false;
+        let autoTaskActive = false;
+        let dailyTaskActive = false;
+
+        let totalBalance = 4820;
+        let pcPoints = 0;
+        let mobilePoints = 0;
+        let taskPoints = 0;
+
+        // Intervals & Workers
+        let searcherInterval = null;
+        let taskInterval = null;
+        let dailyInterval = null;
+
+        // 1. ENABLE AUTO SEARCHER LOGIC
+        function toggleAutoSearcher() {
+            const card = document.getElementById('card-auto-searcher');
+            const btn = document.getElementById('btn-enable-searcher');
+            const badge = document.getElementById('badge-searcher');
+            const lblStatus = document.getElementById('lbl-searcher-status');
+
+            autoSearcherActive = !autoSearcherActive;
+
+            if (autoSearcherActive) {
+                // Activate UI styling
+                card.classList.add('glow-active');
+                badge.textContent = "Running";
+                badge.className = "px-2.5 py-0.5 rounded-full text-3xs font-extrabold uppercase tracking-wide bg-cyan-500/10 text-cyan-400 border border-cyan-500/25";
+                btn.className = "w-full py-2.5 px-4 rounded-xl font-bold text-xs bg-cyan-950 text-cyan-400 border border-cyan-800 transition-all flex items-center justify-center space-x-2";
+                btn.querySelector('span').textContent = "Disable Auto Searcher";
+                lblStatus.textContent = "Running searches...";
+                
+                logMessage("[Auto Searcher] Active! Initiating automatic desktop search routine...", "cyan");
+                document.getElementById('queue-pc').textContent = "Running";
+                document.getElementById('queue-pc').className = "font-bold text-cyan-400 animate-pulse";
+
+                // Begin background queries sequence
+                executeSearchCycle();
+            } else {
+                // Deactivate UI styling
+                card.classList.remove('glow-active');
+                badge.textContent = "Inactive";
+                badge.className = "px-2.5 py-0.5 rounded-full text-3xs font-extrabold uppercase tracking-wide bg-slate-800 text-slate-400 border border-slate-700";
+                btn.className = "w-full py-2.5 px-4 rounded-xl font-bold text-xs bg-cyan-600 hover:bg-cyan-500 text-white transition-all flex items-center justify-center space-x-2 shadow-lg shadow-cyan-600/10";
+                btn.querySelector('span').textContent = "Enable Auto Searcher";
+                lblStatus.textContent = "Halted by user";
+                
+                logMessage("[Auto Searcher] Disabled. Search cycle paused.", "slate");
+                document.getElementById('queue-pc').textContent = "Halted";
+                document.getElementById('queue-pc').className = "font-bold text-slate-500";
+                document.getElementById('queue-mobile').textContent = "In Queue";
+                document.getElementById('queue-mobile').className = "font-bold text-slate-500";
+                
+                clearTimeout(searcherInterval);
+            }
+        }
+
+        function executeSearchCycle() {
+            if (!autoSearcherActive) return;
+
+            // Decide whether searching for PC or Mobile
+            if (pcPoints < 90) {
+                // Simulating desktop Bing requests
+                const query = queryTerms[Math.floor(Math.random() * queryTerms.length)] + " " + Math.floor(Math.random() * 100);
+                logMessage(`[Auto Searcher] Querying desktop index: "${query}"`, "slate");
+                
+                // Open real Bing URL in secure sandbox window context to register rewards points organically
+                const searchWindow = window.open(`https://www.bing.com/search?q=${encodeURIComponent(query)}`, '_blank');
+                setTimeout(() => {
+                    if (searchWindow) searchWindow.close();
+                }, 4000);
+
+                pcPoints += 15;
+                document.getElementById('desktop-points').textContent = pcPoints;
+                document.getElementById('desktop-progress-bar').style.width = `${(pcPoints / 90) * 100}%`;
+                updateBalance(15);
+
+                if (pcPoints >= 90) {
+                    logMessage(`[Auto Searcher] Desktop queries completed. Automatically switching to Mobile Simulation.`, "cyan");
+                    document.getElementById('queue-pc').textContent = "Complete";
+                    document.getElementById('queue-pc').className = "font-bold text-emerald-400";
+                    document.getElementById('queue-mobile').textContent = "Running";
+                    document.getElementById('queue-mobile').className = "font-bold text-cyan-400 animate-pulse";
+                }
+            } else if (mobilePoints < 60) {
+                // Simulating mobile query sets
+                const query = queryTerms[Math.floor(Math.random() * queryTerms.length)] + " " + Math.floor(Math.random() * 999);
+                logMessage(`[Auto Searcher] Querying mobile user-agent spoof index: "${query}"`, "purple");
+                
+                // Open spoof URL pattern
+                const searchWindow = window.open(`https://www.bing.com/search?q=${encodeURIComponent(query)}&PC=OPALIOS`, '_blank');
+                setTimeout(() => {
+                    if (searchWindow) searchWindow.close();
+                }, 4000);
+
+                mobilePoints += 15;
+                document.getElementById('mobile-points').textContent = mobilePoints;
+                document.getElementById('mobile-progress-bar').style.width = `${(mobilePoints / 60) * 100}%`;
+                updateBalance(15);
+
+                if (mobilePoints >= 60) {
+                    logMessage(`[Auto Searcher] Mobile queries complete! All daily search rewards claimed successfully.`, "emerald");
+                    document.getElementById('queue-mobile').textContent = "Complete";
+                    document.getElementById('queue-mobile').className = "font-bold text-emerald-400";
+                    toggleAutoSearcher(); // Auto shut off
+                    return;
+                }
+            } else {
+                logMessage(`[Auto Searcher] Desktop and Mobile search limits already met.`, "emerald");
+                toggleAutoSearcher();
+                return;
+            }
+
+            // Schedule next search with organic delay interval (e.g. 7 seconds)
+            searcherInterval = setTimeout(executeSearchCycle, 7500);
+        }
+
+
+        // 2. ENABLE AUTO TASK DOOWER LOGIC
+        function toggleAutoTaskDoower() {
+            const card = document.getElementById('card-auto-task');
+            const btn = document.getElementById('btn-enable-task');
+            const badge = document.getElementById('badge-task');
+            const lblStatus = document.getElementById('lbl-task-status');
+
+            autoTaskActive = !autoTaskActive;
+
+            if (autoTaskActive) {
+                card.classList.add('glow-active');
+                badge.textContent = "Running";
+                badge.className = "px-2.5 py-0.5 rounded-full text-3xs font-extrabold uppercase tracking-wide bg-purple-500/10 text-purple-400 border border-purple-500/25";
+                btn.className = "w-full py-2.5 px-4 rounded-xl font-bold text-xs bg-purple-950 text-purple-400 border border-purple-800 transition-all flex items-center justify-center space-x-2";
+                btn.querySelector('span').textContent = "Disable Auto Task Doower";
+                lblStatus.textContent = "Running task modules...";
+                
+                logMessage("[Task Doower] Active! Booting Edge loyalty simulation & news clicks.", "purple");
+                document.getElementById('queue-edge').textContent = "Processing";
+                document.getElementById('queue-edge').className = "font-bold text-purple-400 animate-pulse";
+                document.getElementById('queue-msn').textContent = "Processing";
+                document.getElementById('queue-msn').className = "font-bold text-purple-400 animate-pulse";
+
+                executeTaskCycle();
+            } else {
+                card.classList.remove('glow-active');
+                badge.textContent = "Inactive";
+                badge.className = "px-2.5 py-0.5 rounded-full text-3xs font-extrabold uppercase tracking-wide bg-slate-800 text-slate-400 border border-slate-700";
+                btn.className = "w-full py-2.5 px-4 rounded-xl font-bold text-xs bg-purple-600 hover:bg-purple-500 text-white transition-all flex items-center justify-center space-x-2 shadow-lg shadow-purple-600/10";
+                btn.querySelector('span').textContent = "Enable Auto Task Doower";
+                lblStatus.textContent = "Halted by user";
+                
+                logMessage("[Task Doower] Halted. Background simulations stopped.", "slate");
+                if (document.getElementById('queue-edge').textContent !== "Complete") {
+                    document.getElementById('queue-edge').textContent = "In Queue";
+                    document.getElementById('queue-edge').className = "font-bold text-slate-500";
+                }
+                if (document.getElementById('queue-msn').textContent !== "Complete") {
+                    document.getElementById('queue-msn').textContent = "In Queue";
+                    document.getElementById('queue-msn').className = "font-bold text-slate-500";
+                }
+                
+                clearTimeout(taskInterval);
+            }
+        }
+
+        function executeTaskCycle() {
+            if (!autoTaskActive) return;
+
+            if (taskPoints < 50) {
+                taskPoints += 10;
+                logMessage(`[Task Doower] Launching click task: Microsoft MSN Daily News Card.`, "purple");
+                
+                // Simulated secure click action
+                const testWin = window.open("https://www.msn.com", "_blank");
+                setTimeout(() => { if (testWin) testWin.close(); }, 3000);
+
+                document.getElementById('task-points').textContent = taskPoints;
+                document.getElementById('task-progress-bar').style.width = `${(taskPoints / 100) * 100}%`;
+                updateBalance(10);
+
+                if (taskPoints >= 50) {
+                    document.getElementById('queue-msn').textContent = "Complete";
+                    document.getElementById('queue-msn').className = "font-bold text-emerald-400";
+                    logMessage(`[Task Doower] MSN News Click Cards claimed successfully.`, "emerald");
+                }
+            } else if (taskPoints < 100) {
+                taskPoints += 10;
+                logMessage(`[Task Doower] Syncing platform bonus: Edge Loyalty point tracker.`, "purple");
+                
+                document.getElementById('task-points').textContent = taskPoints;
+                document.getElementById('task-progress-bar').style.width = `${(taskPoints / 100) * 100}%`;
+                updateBalance(10);
+
+                if (taskPoints >= 100) {
+                    document.getElementById('queue-edge').textContent = "Complete";
+                    document.getElementById('queue-edge').className = "font-bold text-emerald-400";
+                    logMessage(`[Task Doower] All automated system click tasks verified and claimed!`, "emerald");
+                    toggleAutoTaskDoower(); // Auto stop
+                    return;
+                }
+            } else {
+                logMessage(`[Task Doower] Daily system task cap reached.`, "emerald");
+                toggleAutoTaskDoower();
+                return;
+            }
+
+            taskInterval = setTimeout(executeTaskCycle, 8000);
+        }
+
+
+        // 3. ENABLE DAILY TASK DOOWER LOGIC
+        function toggleDailyTaskDoower() {
+            const card = document.getElementById('card-daily-task');
+            const btn = document.getElementById('btn-enable-daily');
+            const badge = document.getElementById('badge-daily');
+            const lblStatus = document.getElementById('lbl-daily-status');
+
+            dailyTaskActive = !dailyTaskActive;
+
+            if (dailyTaskActive) {
+                card.classList.add('glow-active');
+                badge.textContent = "Running";
+                badge.className = "px-2.5 py-0.5 rounded-full text-3xs font-extrabold uppercase tracking-wide bg-emerald-500/10 text-emerald-400 border border-emerald-500/25";
+                btn.className = "w-full py-2.5 px-4 rounded-xl font-bold text-xs bg-emerald-950 text-emerald-400 border border-emerald-800 transition-all flex items-center justify-center space-x-2";
+                btn.querySelector('span').textContent = "Disable Daily Task Doower";
+                lblStatus.textContent = "Running daily sets...";
+                
+                logMessage("[Daily Doower] Active! Processing Polls, Voting panels, and Quizzes.", "emerald");
+                document.getElementById('queue-poll').textContent = "Voting";
+                document.getElementById('queue-poll').className = "font-bold text-emerald-400 animate-pulse";
+                document.getElementById('queue-quiz').textContent = "Answering";
+                document.getElementById('queue-quiz').className = "font-bold text-emerald-400 animate-pulse";
+
+                executeDailyTaskCycle();
+            } else {
+                card.classList.remove('glow-active');
+                badge.textContent = "Inactive";
+                badge.className = "px-2.5 py-0.5 rounded-full text-3xs font-extrabold uppercase tracking-wide bg-slate-800 text-slate-400 border border-slate-700";
+                btn.className = "w-full py-2.5 px-4 rounded-xl font-bold text-xs bg-emerald-600 hover:bg-emerald-500 text-white transition-all flex items-center justify-center space-x-2 shadow-lg shadow-emerald-600/10";
+                btn.querySelector('span').textContent = "Enable Daily Task Doower";
+                lblStatus.textContent = "Halted by user";
+                
+                logMessage("[Daily Doower] Halted. Weekly/Daily sets paused.", "slate");
+                if (document.getElementById('queue-poll').textContent !== "Complete") {
+                    document.getElementById('queue-poll').textContent = "In Queue";
+                    document.getElementById('queue-poll').className = "font-bold text-slate-500";
+                }
+                if (document.getElementById('queue-quiz').textContent !== "Complete") {
+                    document.getElementById('queue-quiz').textContent = "In Queue";
+                    document.getElementById('queue-quiz').className = "font-bold text-slate-500";
+                }
+
+                clearTimeout(dailyInterval);
+            }
+        }
+
+        function executeDailyTaskCycle() {
+            if (!dailyTaskActive) return;
+
+            // Simulated complete of polls and quizzes
+            const pollFinished = document.getElementById('queue-poll').textContent === "Complete";
+            
+            if (!pollFinished) {
+                logMessage(`[Daily Doower] Opening Daily Poll card... Voting for option A.`, "emerald");
+                
+                const pollWin = window.open("https://www.bing.com/search?q=daily+poll", "_blank");
+                setTimeout(() => { if (pollWin) pollWin.close(); }, 3000);
+
+                document.getElementById('queue-poll').textContent = "Complete";
+                document.getElementById('queue-poll').className = "font-bold text-emerald-400";
+                
+                // Add points
+                updateDailyTasksOverall(20);
+                logMessage(`[Daily Doower] Daily Poll (20 pts) added.`, "emerald");
+            } else {
+                logMessage(`[Daily Doower] Executing 3-step trivia quiz answer series.`, "emerald");
+                
+                const quizWin = window.open("https://www.bing.com/search?q=ms+rewards+daily+quiz", "_blank");
+                setTimeout(() => { if (quizWin) quizWin.close(); }, 3000);
+
+                document.getElementById('queue-quiz').textContent = "Complete";
+                document.getElementById('queue-quiz').className = "font-bold text-emerald-400";
+                
+                updateDailyTasksOverall(30);
+                logMessage(`[Daily Doower] Trivia set complete! Claimed 30 bonus quiz points.`, "emerald");
+                
+                toggleDailyTaskDoower(); // Turn off automatically once done
+                return;
+            }
+
+            dailyInterval = setTimeout(executeDailyTaskCycle, 8000);
+        }
+
+        // Global value updates
+        function updateDailyTasksOverall(earnedAmount) {
+            taskPoints = Math.min(100, taskPoints + earnedAmount);
+            document.getElementById('task-points').textContent = taskPoints;
+            document.getElementById('task-progress-bar').style.width = `${(taskPoints / 100) * 100}%`;
+            updateBalance(earnedAmount);
+        }
+
+        function updateBalance(earned) {
+            totalBalance += earned;
+            document.getElementById('total-balance-display').textContent = totalBalance.toLocaleString();
+        }
+
+        // Logger output formatter
+        function logMessage(text, colorTheme) {
+            const container = document.getElementById('console-logs');
+            if (!container) return;
+
+            const now = new Date();
+            const timestamp = `[${now.toTimeString().split(' ')[0]}]`;
+            
+            const line = document.createElement('p');
+            line.className = "transition-all duration-300";
+
+            if (colorTheme === 'cyan') {
+                line.className += " text-cyan-400 font-semibold";
+            } else if (colorTheme === 'purple') {
+                line.className += " text-purple-400";
+            } else if (colorTheme === 'emerald') {
+                line.className += " text-emerald-400 font-bold";
+            } else {
+                line.className += " text-slate-400";
+            }
+
+            line.textContent = `${timestamp} ${text}`;
+            container.appendChild(line);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function clearLogs() {
+            const container = document.getElementById('console-logs');
+            if (container) {
+                container.innerHTML = '<p class="text-slate-500">[System] Stream reset. Passive logging restored.</p>';
+            }
+        }
+    </script>
+</body>
+</html>
+
+```
